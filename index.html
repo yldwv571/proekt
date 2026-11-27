@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OLX Uzbekistan — Savdo Platformasi</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.16"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <!-- Logo -->
+      <div class="logo-wrapper" onclick="navigate('landing')">
+        <div class="logo-box">OLX</div>
+        <div class="logo-text">
+          <h1>Uzbekistan</h1>
+          <span data-i18n="platform">SAVDO PLATFORMASI</span>
+        </div>
+      </div>
+
+      <!-- Navigation (faqat login qilgandan keyin) -->
+      <ul class="nav-links" id="main-nav" style="display: none;">
+        <li>
+          <button class="nav-item" id="nav-ads" onclick="navigate('ads')">
+            <i class="fa-solid fa-store icon-cyan"></i>
+            <span data-i18n="nav_ads">E'lonlar</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" id="nav-create" onclick="navigate('create')">
+            <i class="fa-solid fa-circle-plus icon-cyan"></i>
+            <span data-i18n="nav_create">E'lon qo'shish</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" id="nav-myads" onclick="navigate('myads')">
+            <i class="fa-solid fa-list icon-cyan"></i>
+            <span data-i18n="nav_myads">Mening e'lonlarim</span>
+            <span class="nav-badge" id="badge-myads">0</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" id="nav-favs" onclick="navigate('favs')">
+            <i class="fa-solid fa-heart icon-pink"></i>
+            <span data-i18n="nav_favs">Saqlanganlar</span>
+            <span class="nav-badge" id="badge-favs">0</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" id="nav-cart" onclick="navigate('cart')">
+            <i class="fa-solid fa-cart-shopping icon-cyan"></i>
+            <span data-i18n="nav_cart">Savatcha</span>
+            <span class="nav-badge" id="badge-cart">0</span>
+          </button>
+        </li>
+      </ul>
+
+      <!-- O'ng taraf: Bildirishnoma + Sozlamalar + Auth -->
+      <div class="header-actions">
+        <!-- Notifications -->
+        <div class="notif-wrapper" id="notif-wrapper" style="display:none;">
+          <button class="btn btn-theme notif-btn" onclick="toggleNotif()">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notif-dot" id="notif-dot" style="display:none;"></span>
+          </button>
+          <div class="notif-panel" id="notif-panel">
+            <div class="notif-header">
+              <span data-i18n="notifications">Bildirishnomalar</span>
+              <button class="notif-clear" onclick="clearNotifications()" data-i18n="clear_all">Tozalash</button>
+            </div>
+            <div id="notif-list"></div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="settings-dropdown">
+          <button class="btn btn-theme" id="settings-btn" onclick="toggleSettings()">
+            <i class="fa-solid fa-gear"></i>
+            <span data-i18n="settings">Sozlamalar</span>
+          </button>
+          <div class="settings-menu" id="settings-menu">
+            <div class="settings-section">
+              <div class="settings-label" data-i18n="language">Til</div>
+              <div class="lang-buttons">
+                <button class="lang-btn active" data-lang="uz" onclick="setLanguage('uz')">O‘zbek</button>
+                <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">English</button>
+                <button class="lang-btn" data-lang="ru" onclick="setLanguage('ru')">Русский</button>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-label" data-i18n="theme">Mavzu</div>
+              <button class="btn btn-theme full-btn" onclick="toggleTheme()">
+                <i class="fa-solid fa-moon icon-yellow" id="theme-icon"></i>
+                <span id="theme-label">Tungi rejim</span>
+              </button>
+            </div>
+            <div class="settings-section" id="account-settings" style="display:none;">
+              <div class="settings-label" data-i18n="account">Akkaunt</div>
+              <button class="btn btn-theme full-btn" onclick="openProfileModal()">
+                <i class="fa-solid fa-user-pen"></i>
+                <span data-i18n="edit_profile">Profilni tahrirlash</span>
+              </button>
+              <button class="btn btn-theme full-btn" style="margin-top:8px;" onclick="openPasswordModal()">
+                <i class="fa-solid fa-key"></i>
+                <span data-i18n="change_password">Parolni o'zgartirish</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auth buttons / User info -->
+        <div id="auth-buttons" class="auth-btn-group"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LANDING -->
+    <section id="view-landing" class="section-view active">
+      <div class="hero-wrapper">
+        <div class="hero-container">
+          <div class="hero-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span data-i18n="hero_badge">O'zbekistondagi ishonchli e'lonlar platformasi</span>
+          </div>
+          <h1 class="hero-title"><span id="typed-hero"></span></h1>
+          <p class="hero-desc" data-i18n="hero_desc">
+            Avtomobillar, ko'chmas mulk, elektronika va kundalik buyumlar. Tez, xavfsiz va qulay savdo.
+          </p>
+          <div class="hero-buttons">
+            <button class="btn-hero-cyan" onclick="openModal('register')">
+              <i class="fa-solid fa-user-plus"></i>
+              <span data-i18n="hero_register">Bepul ro'yxatdan o'tish</span>
+            </button>
+            <button class="btn-hero-dark" onclick="openModal('login')">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span data-i18n="hero_login">Akkauntga kirish</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-number">18 400+</div><div class="stat-label" data-i18n="stat_ads">Faol e'lonlar</div></div>
+        <div class="stat-card"><div class="stat-number">13 700+</div><div class="stat-label" data-i18n="stat_users">Foydalanuvchilar</div></div>
+        <div class="stat-card"><div class="stat-number">54</div><div class="stat-label" data-i18n="stat_cities">Shaharlar</div></div>
+        <div class="stat-card"><div class="stat-number">99.4%</div><div class="stat-label" data-i18n="stat_safe">Xavfsiz savdo</div></div>
+      </div>
+
+      <h2 class="section-heading center" data-i18n="popular_cats">Ommabop kategoriyalar</h2>
+      <div class="cats-grid">
+        <div class="cat-card" onclick="quickFilter('Transport')"><i class="fa-solid fa-car"></i><span data-i18n="cat_transport">Transport</span></div>
+        <div class="cat-card" onclick="quickFilter('Elektronika')"><i class="fa-solid fa-mobile-screen"></i><span data-i18n="cat_electronics">Elektronika</span></div>
+        <div class="cat-card" onclick="quickFilter('Ko\'chmas mulk')"><i class="fa-solid fa-house"></i><span data-i18n="cat_realty">Ko'chmas mulk</span></div>
+        <div class="cat-card" onclick="quickFilter('Kiyim-kechak')"><i class="fa-solid fa-shirt"></i><span data-i18n="cat_clothes">Kiyim-kechak</span></div>
+        <div class="cat-card" onclick="quickFilter('Uy va mebel')"><i class="fa-solid fa-couch"></i><span data-i18n="cat_home">Uy va mebel</span></div>
+        <div class="cat-card" onclick="quickFilter('Hayvonot dunyosi')"><i class="fa-solid fa-paw"></i><span data-i18n="cat_animals">Hayvonlar</span></div>
+      </div>
+
+      <h2 class="section-heading center" data-i18n="how_title">Qanday ishlaydi?</h2>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-num">1</div>
+          <h3 data-i18n="how1_title">Ro'yxatdan o'ting</h3>
+          <p data-i18n="how1_desc">Bir daqiqada bepul akkaunt yarating</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">2</div>
+          <h3 data-i18n="how2_title">E'lon joylang yoki qidiring</h3>
+          <p data-i18n="how2_desc">Minglab e'lonlar orasidan tanlang yoki o'zingiznikini qo'shing</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">3</div>
+          <h3 data-i18n="how3_title">Xavfsiz savdo qiling</h3>
+          <p data-i18n="how3_desc">Sotib oling yoki soting — hammasi oddiy va xavfsiz</p>
+        </div>
+      </div>
+
+      <h2 class="section-heading center" data-i18n="popular_ads">Mashhur e'lonlar</h2>
+      <div class="ads-grid" id="landing-ads"></div>
+      <div style="text-align:center;margin:28px 0 10px;">
+        <button class="btn btn-register" onclick="navigate('ads')" data-i18n="see_all">Barcha e'lonlarni ko'rish</button>
+      </div>
+
+      <div class="features-container" style="margin-top:50px;">
+        <div class="feature-card"><div class="feature-icon">✅</div><h3 data-i18n="feat1_title">Tez qidiruv</h3><p data-i18n="feat1_desc">Minglab e'lonlar orasida keraklisini bir zumda toping</p></div>
+        <div class="feature-card"><div class="feature-icon">🎨</div><h3 data-i18n="feat2_title">Qulay interfeys</h3><p data-i18n="feat2_desc">Zamonaviy va tushunarli dizayn</p></div>
+        <div class="feature-card"><div class="feature-icon">🛡️</div><h3 data-i18n="feat3_title">Ishonchli muhit</h3><p data-i18n="feat3_desc">Xavfsiz savdo uchun yaratilgan platforma</p></div>
+        <div class="feature-card"><div class="feature-icon">🚀</div><h3 data-i18n="feat4_title">Tezkor savdo</h3><p data-i18n="feat4_desc">Sotish va xarid qilish endi juda oson</p></div>
+      </div>
+
+      <h2 class="section-heading center" style="margin-top:50px;" data-i18n="testimonials">Foydalanuvchilar nima deydi?</h2>
+      <div class="testi-grid">
+        <div class="testi-card"><p>"Juda qulay platforma. 2 kunda mashinamni sotdim!"</p><div class="testi-author">— Aziza, Toshkent</div></div>
+        <div class="testi-card"><p>"Elektronika bo'limi ajoyib. Hamma narsa tez topiladi."</p><div class="testi-author">— Jasur, Samarqand</div></div>
+        <div class="testi-card"><p>"Xavfsiz va ishonchli. Tavsiya qilaman."</p><div class="testi-author">— Dilnoza, Andijon</div></div>
+      </div>
+    </section>
+
+    <!-- ADS -->
+    <section id="view-ads" class="section-view">
+      <div class="toolbar">
+        <input type="text" id="search-query" class="form-input search-input" data-i18n-placeholder="search_placeholder" placeholder="Mahsulot nomini yozing..." oninput="renderAds()">
+        <select id="filter-cat" class="form-input cat-select" onchange="renderAds()">
+          <option value="all" data-i18n="cat_all">Barcha kategoriyalar</option>
+          <option value="Transport" data-i18n="cat_transport">Transport</option>
+          <option value="Elektronika" data-i18n="cat_electronics">Elektronika</option>
+          <option value="Ko'chmas mulk" data-i18n="cat_realty">Ko'chmas mulk</option>
+          <option value="Kiyim-kechak" data-i18n="cat_clothes">Kiyim-kechak</option>
+          <option value="Uy va mebel" data-i18n="cat_home">Uy va mebel</option>
+          <option value="Hayvonot dunyosi" data-i18n="cat_animals">Hayvonlar</option>
+        </select>
+        <select id="sort-price" class="form-input cat-select" onchange="renderAds()">
+          <option value="default" data-i18n="sort_default">Saralash</option>
+          <option value="low" data-i18n="sort_low">Narx: pastdan yuqoriga</option>
+          <option value="high" data-i18n="sort_high">Narx: yuqoridan pastga</option>
+        </select>
+      </div>
+      <div class="ads-grid" id="ads-list"></div>
+    </section>
+
+    <!-- CREATE -->
+    <section id="view-create" class="section-view">
+      <div class="modal-box create-box">
+        <h2 data-i18n="create_title">Yangi E'lon Joylash</h2>
+        <form onsubmit="createAd(event)">
+          <div class="form-group"><label data-i18n="label_title">Sarlavha</label><input type="text" id="new-title" class="form-input" required></div>
+          <div class="form-group">
+            <label data-i18n="label_category">Kategoriya</label>
+            <select id="new-cat" class="form-input">
+              <option value="Elektronika">Elektronika</option>
+              <option value="Transport">Transport</option>
+              <option value="Kiyim-kechak">Kiyim-kechak</option>
+              <option value="Uy va mebel">Uy va mebel</option>
+              <option value="Hayvonot dunyosi">Hayvonlar</option>
+              <option value="Ko'chmas mulk">Ko'chmas mulk</option>
+            </select>
+          </div>
+          <div class="form-group"><label data-i18n="label_price">Narxi (UZS)</label><input type="number" id="new-price" class="form-input" required></div>
+          <div class="form-group"><label data-i18n="label_image">Rasm URL</label><input type="url" id="new-img" class="form-input" required></div>
+          <div class="form-group"><label data-i18n="label_desc">Tavsif</label><textarea id="new-desc" class="form-input" rows="3"></textarea></div>
+          <button type="submit" class="btn btn-register full-btn"><i class="fa-solid fa-plus"></i> <span data-i18n="btn_publish">E'lonni chop etish</span></button>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-myads" class="section-view"><h2 class="section-heading" data-i18n="myads_title">Mening E'lonlarim</h2><div class="ads-grid" id="myads-list"></div></section>
+    <section id="view-favs" class="section-view"><h2 class="section-heading" data-i18n="favs_title">Saqlangan E'lonlar</h2><div class="ads-grid" id="favs-list"></div></section>
+    <section id="view-cart" class="section-view">
+      <h2 class="section-heading" data-i18n="cart_title">Savatcha</h2>
+      <div class="ads-grid" id="cart-list"></div>
+      <div class="cart-summary">
+        <h3><span data-i18n="cart_total">Umumiy summa:</span> <span id="cart-total" class="icon-cyan">0 UZS</span></h3>
+        <button class="btn btn-register" onclick="checkout()"><i class="fa-solid fa-check"></i> <span data-i18n="btn_checkout">Buyurtma berish</span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="logo-box" style="width:36px;height:36px;font-size:14px;">OLX</div>
+        <div>
+          <strong>OLX Uzbekistan</strong>
+          <p data-i18n="footer_desc">O'zbekistondagi eng yirik e'lonlar platformasi</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#" onclick="openInfo('about'); return false;" data-i18n="footer_about">Biz haqimizda</a>
+        <a href="#" onclick="openInfo('safety'); return false;" data-i18n="footer_safety">Xavfsizlik</a>
+        <a href="#" onclick="openInfo('help'); return false;" data-i18n="footer_help">Yordam</a>
+        <a href="#" onclick="openInfo('contact'); return false;" data-i18n="footer_contact">Aloqa</a>
+      </div>
+      <div class="footer-copy">© 2026 OLX Uzbekistan</div>
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h2 id="modal-title">Akkauntga kirish</h2>
+      <form onsubmit="submitAuth(event)" id="auth-form">
+        <div class="form-group" id="name-field" style="display:none;">
+          <label data-i18n="label_name">Ismingiz</label>
+          <input type="text" id="auth-name" class="form-input">
+        </div>
+        <div class="form-group">
+          <label data-i18n="label_email">Email</label>
+          <input type="email" id="auth-email" class="form-input" required>
+        </div>
+        <div class="form-group" id="pass-field">
+          <label data-i18n="label_password">Parol</label>
+          <input type="password" id="auth-pass" class="form-input" required>
+        </div>
+        <div id="forgot-link" style="text-align:right;margin-bottom:12px;display:none;">
+          <a href="#" onclick="showForgot();return false;" style="color:var(--accent-cyan);font-size:13px;" data-i18n="forgot_password">Parolni unutdingizmi?</a>
+        </div>
+        <button type="submit" class="btn btn-register full-btn" id="modal-submit-btn"><span data-i18n="btn_login">Kirish</span></button>
+      </form>
+      <div id="forgot-form" style="display:none;">
+        <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px;" data-i18n="forgot_text">Email manzilingizni kiriting, parolni tiklash havolasini yuboramiz.</p>
+        <div class="form-group"><label>Email</label><input type="email" id="forgot-email" class="form-input" required></div>
+        <button class="btn btn-register full-btn" onclick="sendForgot()"><span data-i18n="send_link">Havolani yuborish</span></button>
+        <button class="btn btn-theme full-btn" style="margin-top:10px;" onclick="backToLogin()" data-i18n="back_login">Orqaga</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="modal-overlay" id="profile-modal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h2 data-i18n="edit_profile">Profilni tahrirlash</h2>
+      <form onsubmit="saveProfile(event)">
+        <div class="form-group"><label data-i18n="label_name">Ismingiz</label><input type="text" id="profile-name" class="form-input" required></div>
+        <div class="form-group"><label data-i18n="label_email">Email</label><input type="email" id="profile-email" class="form-input" disabled></div>
+        <button type="submit" class="btn btn-register full-btn"><i class="fa-solid fa-save"></i> <span data-i18n="btn_save">Saqlash</span></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PASSWORD -->
+  <div class="modal-overlay" id="password-modal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closePasswordModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h2 data-i18n="change_password">Parolni o'zgartirish</h2>
+      <form onsubmit="changePassword(event)">
+        <div class="form-group"><label data-i18n="current_pass">Joriy parol</label><input type="password" id="current-pass" class="form-input" required></div>
+        <div class="form-group"><label data-i18n="new_pass">Yangi parol</label><input type="password" id="new-pass" class="form-input" required></div>
+        <div class="form-group"><label data-i18n="confirm_pass">Yangi parolni tasdiqlang</label><input type="password" id="confirm-pass" class="form-input" required></div>
+        <button type="submit" class="btn btn-register full-btn"><i class="fa-solid fa-key"></i> <span data-i18n="btn_change">O'zgartirish</span></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal-box detail-box">
+      <button class="modal-close" onclick="closeDetail()"><i class="fa-solid fa-xmark"></i></button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- INFO (footer sahifalari) -->
+  <div class="modal-overlay" id="info-modal" onclick="if(event.target===this)closeInfo()">
+    <div class="modal-box info-box">
+      <button class="modal-close" onclick="closeInfo()"><i class="fa-solid fa-xmark"></i></button>
+      <div id="info-content"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="main.js"></script>
+</body>
+</html>
